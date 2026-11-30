@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group delay explorer</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#132b38;
+  --muted:#466170;
+  --rule:#cddce1;
+  --blue:#155e91;
+  --orange:#a44b11;
+  --green:#18735c;
+  --surface:#f1f7f8;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:#fff;
+  color:var(--ink);
+  font:16px/1.55 "Avenir Next",system-ui,sans-serif;
+}
+main {
+  max-width:1120px;
+  margin:auto;
+  padding:clamp(20px,4vw,58px);
+}
+h1,h2,h3 {
+  line-height:1.16;
+  margin:0 0 .6em;
+}
+h1 {
+  font-size:clamp(2rem,4vw,3.35rem);
+  letter-spacing:-.04em;
+}
+h2 {
+  font-size:1.35rem;
+}
+h3 {
+  font-size:.95rem;
+}
+p {
+  margin:.5em 0 1.15em;
+  max-width:75ch;
+}
+fieldset {
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:12px 18px;
+  margin:1rem 0;
+  display:flex;
+  gap:12px 20px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+legend {
+  font-weight:600;
+}
+label {
+  display:inline-flex;
+  gap:.5rem;
+  align-items:center;
+  flex-wrap:wrap;
+}
+select,button {
+  font:inherit;
+  color:inherit;
+  background:#fff;
+  border:1px solid #71909b;
+  border-radius:6px;
+  padding:6px 10px;
+}
+button {
+  cursor:pointer;
+}
+button:hover,button:focus-visible {
+  background:var(--surface);
+}
+input[type=range] {
+  accent-color:var(--blue);
+}
+output {
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+}
+.grid {
+  display:grid;
+  gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+}
+.card {
+  min-width:0;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:12px;
+  background:var(--surface);
+}
+.card canvas {
+  width:100%;
+  height:auto;
+  display:block;
+  background:#fff;
+  border-radius:5px;
+}
+.key {
+  display:flex;
+  gap:8px 20px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:.92rem;
+}
+.key span {
+  color:var(--ink);
+}
+.key i {
+  display:inline-block;
+  border-top:3px solid var(--swatch);
+  width:20px;
+  vertical-align:middle;
+  margin-right:6px;
+}
+.key .dash {
+  border-top-style:dashed;
+}
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:8px;
+  margin:1rem 0;
+}
+.metrics div {
+  padding:8px 12px;
+  border-left:3px solid var(--blue);
+  background:var(--surface);
+}
+.metrics dt {
+  font-size:.85rem;
+  color:var(--muted);
+}
+.metrics dd {
+  margin:0;
+  font-variant-numeric:tabular-nums;
+  font-weight:650;
+}
+.guide {
+  margin:1.4rem 0;
+}
+.guide li {
+  margin:.4rem 0;
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+}
+th,td {
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid var(--rule);
+}
+thead {
+  background:var(--surface);
+}
+@media(max-width:600px) {
+  fieldset {
+    display:block;
+  }
+  fieldset label {
+    margin:.25rem .5rem .25rem 0;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Group delay explorer</h1>
+<p>Choose a causal filter and compare its gain, its group delay, and the timing of the output.</p>
+<fieldset><legend>Filter and input</legend>
+<label>Filter <select id="filter"><option>WMA</option><option>SMA</option><option>HMA</option></select></label>
+<label>Length <input id="length" type="range" min="2" max="12" step="1" value="3"><output id="nValue" for="length"></output></label>
+<label>Input <select id="input"><option value="packet">Wave packet</option><option value="step">Step</option><option value="impulse">Impulse</option></select></label>
+<label>Carrier ω₀ <input id="carrier" type="range" min="0" max="3.141592653589793" step="any" value="2"><output id="wValue" for="carrier"></output></label>
+<label>Envelope σ <input id="sigma" type="range" min="1" max="24" step=".5" value="12"><output id="sigmaValue" for="sigma"></output></label>
+</fieldset>
+<dl class="metrics" aria-live="polite">
+<div><dt>Group delay at ω₀</dt><dd id="delay"></dd></div>
+<div><dt>Magnitude at ω₀</dt><dd id="gain"></dd></div>
+<div><dt id="measureLabel"></dt><dd id="measure"></dd></div>
+</dl>
+<div class="grid">
+<div class="card"><h2>Magnitude</h2><canvas id="gainPlot" width="510" height="230" aria-label="Response magnitude versus frequency"></canvas></div>
+<div class="card"><h2>Group delay</h2><canvas id="delayPlot" width="510" height="230" aria-label="Group delay versus frequency, with negative regions shaded"></canvas></div>
+</div>
+<p>Shading marks negative group delay. The dashed marker is ω₀. Group delay is masked where |H| &lt; 0.01.</p>
+<div class="card"><h2 id="timeTitle">Input and output</h2><canvas id="timePlot" width="960" height="330" aria-label="Input and output versus time"></canvas></div>
+<p class="key"><span><i style="--swatch:var(--blue)"></i>Input</span><span><i style="--swatch:var(--orange)"></i>Output</span><span id="envelopeKey"><i class="dash" style="--swatch:var(--green)"></i>Envelopes and peak markers</span></p>
+<p id="timeDetail" aria-live="polite"></p>
+<div class="guide"><h2>Try these experiments</h2>
+<ol>
+<li><button type="button" data-case="advance">Advance a packet</button> The three-tap WMA at ω₀ = 2 has group delay about −0.85 samples. The output envelope peaks earlier.</li>
+<li><button type="button" data-case="narrow">Shrink the envelope</button> The measured shift can depart from the group delay as the packet’s bandwidth grows.</li>
+<li><button type="button" data-case="impulse">Send an impulse</button> The output gives the taps. Switch filters to check the samples before time zero.</li>
+<li><button type="button" data-case="step">Send a step through the HMA</button> Look for an overshoot and compare the delay near zero with the WMA.</li>
+<li><button type="button" data-case="sma">Compare the SMA</button> Its off-mask delay curve is flat at (N−1)/2 samples.</li>
+</ol></div>
+</main>
+<script>
+const blue="#155e91", orange="#a44b11", green="#18735c", muted="#526c78";
+function chart(canvas, options) {
+  const {xs, series, xRange, yRange, xTicks, yTicks, vertical=[], bands=[]} = options;
+  const ctx=canvas.getContext("2d"), {width,height}=canvas;
+  const left=49, right=width-17, top=13, bottom=height-30;
+  const x=value=>left+(value-xRange[0])/(xRange[1]-xRange[0])*(right-left);
+  const y=value=>bottom-(value-yRange[0])/(yRange[1]-yRange[0])*(bottom-top);
+  const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+  ctx.clearRect(0,0,width,height);ctx.lineWidth=1;ctx.font="12px system-ui";
+  ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  ctx.fillStyle="#f7e6d5";
+  for(const [a,b] of bands)ctx.fillRect(x(a),top,x(b)-x(a),bottom-top);
+  ctx.strokeStyle="#e0e9ed";
+  for(const tick of yTicks)line(left,y(tick),right,y(tick));
+  for(const [tick] of xTicks)line(x(tick),top,x(tick),bottom);
+  if(yRange[0]<0&&yRange[1]>0){ctx.strokeStyle="#8fa7b3";line(left,y(0),right,y(0));}
+  for(const [v,color] of vertical){
+    ctx.strokeStyle=color;ctx.setLineDash([4,4]);line(x(v),top,x(v),bottom);ctx.setLineDash([]);
+  }
+  for(const {values,color,style="line"} of series){
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;
+    if(style==="bars"){
+      values.forEach((v,i)=>ctx.fillRect(x(xs[i])-10,Math.min(y(v),y(0)),20,Math.abs(y(v)-y(0))));
+    }else if(style==="dots"){
+      values.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(xs[i]),y(v),5,0,2*Math.PI);ctx.fill();});
+    }else{
+      ctx.setLineDash(style==="dashed"?[6,5]:[]);
+      ctx.beginPath();let connected=false;
+      values.forEach((v,i)=>{
+        if(!Number.isFinite(v)){connected=false;return;}
+        if(connected)ctx.lineTo(x(xs[i]),y(v));else ctx.moveTo(x(xs[i]),y(v));
+        connected=true;
+      });
+      ctx.stroke();ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();ctx.fillStyle=muted;ctx.strokeStyle="#7593a0";
+  line(left,top,left,bottom);line(left,bottom,right,bottom);
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(const v of yTicks)ctx.fillText(String(v),left-6,y(v));
+  ctx.textAlign="center";ctx.textBaseline="top";
+  for(const [v,label] of xTicks)ctx.fillText(label,x(v),bottom+5);
+}
+const byId=id=>document.getElementById(id);
+const filter=byId("filter"), length=byId("length"), carrier=byId("carrier");
+const input=byId("input"), sigma=byId("sigma");
+const floor=0.01;
+const wGrid=Array.from({length:401},(_,i)=>Math.PI*i/400);
+const wTicks=[[0,"0"],[Math.PI/2,"π/2"],[Math.PI,"π"]];
+const time=Array.from({length:241},(_,i)=>i-120);
+const wma=n=>Array.from({length:n},(_,k)=>(n-k)/(n*(n+1)/2));
+function tapsFor(type,n){
+  if(type==="SMA")return Array(n).fill(1/n);
+  if(type==="WMA")return wma(n);
+  const half=wma(Math.floor(n/2));
+  const difference=wma(n).map((v,k)=>2*(half[k]??0)-v);
+  const smoothing=wma(Math.round(Math.sqrt(n)));
+  const taps=Array(n+smoothing.length-1).fill(0);
+  difference.forEach((d,i)=>smoothing.forEach((s,j)=>{taps[i+j]+=d*s;}));
+  return taps;
+}
+function response(h,w){
+  let real=0, imag=0, momentReal=0, momentImag=0;
+  h.forEach((v,k)=>{
+    const a=v*Math.cos(w*k), b=-v*Math.sin(w*k);
+    real+=a;imag+=b;momentReal+=k*a;momentImag+=k*b;
+  });
+  const gain=Math.hypot(real,imag);
+  const delay=gain<floor?NaN:(real*momentReal+imag*momentImag)/(gain*gain);
+  return {gain,delay};
+}
+function convolve(samples,h){
+  return samples.map((_,i)=>h.reduce((sum,v,k)=>sum+v*(samples[i-k]??0),0));
+}
+function peak(values){
+  const i=values.indexOf(Math.max(...values));
+  const before=values[i-1], after=values[i+1], middle=values[i];
+  const denominator=before-2*middle+after;
+  return time[i]+(Number.isFinite(denominator)&&denominator!==0?0.5*(before-after)/denominator:0);
+}
+function negativeBands(delay){
+  const bands=[];
+  let start=null;
+  delay.forEach((v,i)=>{
+    if(v<0 && start===null)start=wGrid[i];
+    if(!(v<0) && start!==null){bands.push([start,wGrid[i]]);start=null;}
+  });
+  if(start!==null)bands.push([start,Math.PI]);
+  return bands;
+}
+const numeric=(value,digits=3)=>Number.isFinite(value)?value.toFixed(digits):"Masked";
+function update(){
+  const n=Number(length.value), w0=Number(carrier.value), width=Number(sigma.value);
+  const kind=input.value, h=tapsFor(filter.value,n);
+  sigma.disabled=kind!=="packet";
+  byId("nValue").value=n;
+  byId("wValue").value=numeric(w0,2)+" rad/sample";
+  byId("sigmaValue").value=width+" samples";
+  const selected=response(h,w0);
+  byId("delay").textContent=Number.isFinite(selected.delay)?numeric(selected.delay)+" samples":"Masked";
+  byId("gain").textContent=numeric(selected.gain);
+  const sampled=wGrid.map(w=>response(h,w));
+  const gains=sampled.map(v=>v.gain), delays=sampled.map(v=>v.delay);
+  const gainMax=Math.max(1.1,Math.ceil(Math.max(...gains)*4)/4+.05);
+  const finite=delays.filter(Number.isFinite);
+  const minDelay=Math.floor(Math.min(-1,...finite)), maxDelay=Math.ceil(Math.max(1,...finite));
+  chart(byId("gainPlot"),{xs:wGrid,series:[{values:gains,color:blue}],xRange:[0,Math.PI],
+    yRange:[0,gainMax],xTicks:wTicks,yTicks:[0,.5,1,...(gainMax>1.5?[1.5]:[])],vertical:[[w0,muted]]});
+  chart(byId("delayPlot"),{xs:wGrid,series:[{values:delays,color:orange}],xRange:[0,Math.PI],
+    yRange:[minDelay,maxDelay+.1],xTicks:wTicks,yTicks:[...new Set([minDelay,0,maxDelay])],
+    vertical:[[w0,muted]],bands:negativeBands(delays)});
+
+  let source, output, span, vertical=[];
+  const overlays=[];
+  byId("envelopeKey").hidden=kind!=="packet";
+  if(kind==="packet"){
+    const envelope=time.map(t=>Math.exp(-0.5*(t/width)**2));
+    source=time.map((t,i)=>envelope[i]*Math.cos(w0*t));
+    const imaginary=time.map((t,i)=>envelope[i]*Math.sin(w0*t));
+    output=convolve(source,h);
+    const quadrature=convolve(imaginary,h);
+    const outputEnvelope=output.map((v,i)=>Math.hypot(v,quadrature[i]));
+    const inputPeak=peak(envelope), outputPeak=peak(outputEnvelope);
+    vertical=[[inputPeak,blue]];
+    if(Number.isFinite(selected.delay))vertical.push([outputPeak,orange]);
+    overlays.push({values:envelope,color:blue,style:"dashed"},
+      {values:envelope.map(v=>-v),color:blue,style:"dashed"},
+      {values:outputEnvelope,color:orange,style:"dashed"},
+      {values:outputEnvelope.map(v=>-v),color:orange,style:"dashed"});
+    span=Math.max(12,Math.ceil(3*width));
+    byId("measureLabel").textContent="Envelope peak shift";
+    byId("measure").textContent=Number.isFinite(selected.delay)?
+      numeric(outputPeak-inputPeak)+" samples":"Masked";
+    byId("timeDetail").textContent=Number.isFinite(selected.delay)?
+      "Time is in samples. The input envelope peaks at "+numeric(inputPeak,2)+
+      " and the output envelope peaks at "+numeric(outputPeak,2)+".":
+      "Time is in samples. The carrier falls below the gain threshold. The envelope can split into multiple peaks here.";
+  }else{
+    source=time.map(t=>kind==="step"?Number(t>=0):Number(t===0));
+    output=convolve(source,h);
+    span=Math.max(12,h.length+2);
+    const early=Math.max(...output.filter((_,i)=>time[i]<0).map(Math.abs));
+    byId("measureLabel").textContent="Largest |output| before n = 0";
+    byId("measure").textContent=numeric(early);
+    byId("timeDetail").textContent=kind==="step"?
+      "Time is in samples. Maximum output: "+numeric(Math.max(...output))+". Settled output: "+numeric(output.at(-1))+".":
+      "Time is in samples. Tap values: "+h.map(v=>numeric(v)).join(", ")+".";
+    vertical=[[0,muted]];
+  }
+  const bounds=Math.max(1,...source.map(Math.abs),...output.map(Math.abs))*1.1;
+  const half=Math.floor(span/2);
+  chart(byId("timePlot"),{xs:time,series:[{values:source,color:blue},{values:output,color:orange},...overlays],
+    xRange:[-span,span],yRange:[-bounds,bounds],xTicks:[-span,-half,0,half,span].map(v=>[v,v]),
+    yTicks:[-1,-.5,0,.5,1],vertical});
+}
+for(const control of [filter,length,input,carrier,sigma])control.addEventListener("input",update);
+const cases={
+  advance:["WMA","packet",2,12],narrow:["WMA","packet",2,2],
+  impulse:["WMA","impulse",2,12],step:["HMA","step",0,12],sma:["SMA","packet",2,12]
+};
+for(const button of document.querySelectorAll("[data-case]")){
+  button.addEventListener("click",()=>{
+    const [type,kind,w,s]=cases[button.dataset.case];
+    filter.value=type;input.value=kind;length.value=3;carrier.value=w;sigma.value=s;update();
+  });
+}
+update();
+</script>
+</body>
+</html>

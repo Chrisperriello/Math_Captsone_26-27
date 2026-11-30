@@ -20,4 +20,14 @@ python3 figures/src/wma_vs_sma.py --save-dir figures/out/regenerated --no-show
 python3 figures/src/wma_vs_sma_convolution.py --save-dir figures/out/regenerated --no-show
 ```
 
-The saved SMA/WMA comparisons in `figures/out/` provide visual references for Phase 4, when their comparison scripts will be rebuilt and checked.
+To regenerate the first three SMA/WMA comparisons, also from the repository root:
+
+```sh
+python3 -m figures.src.compare_responses
+python3 -m figures.src.compare_convolution
+python3 -m figures.src.compare_responses --detail
+```
+
+These commands generate C1, C2, and C3 in `figures/out/`. To render C4–C6 and B1–B8, run `python3 -m figures.src.explanatory_figures` from the repository root.
+
+Open the standalone HTML files in `figures/widgets/` to use the interactive controls. The [figure catalog](figures/FIGURES.md) links to each plot and widget and records its numeric checks.

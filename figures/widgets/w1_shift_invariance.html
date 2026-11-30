@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the order matter?</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#132b38;
+  --muted:#466170;
+  --rule:#cddce1;
+  --blue:#155e91;
+  --orange:#a44b11;
+  --green:#18735c;
+  --surface:#f1f7f8;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:#fff;
+  color:var(--ink);
+  font:16px/1.55 "Avenir Next",system-ui,sans-serif;
+}
+main {
+  max-width:1120px;
+  margin:auto;
+  padding:clamp(20px,4vw,58px);
+}
+h1,h2,h3 {
+  line-height:1.16;
+  margin:0 0 .6em;
+}
+h1 {
+  font-size:clamp(2rem,4vw,3.35rem);
+  letter-spacing:-.04em;
+}
+h2 {
+  font-size:1.35rem;
+}
+h3 {
+  font-size:.95rem;
+}
+p {
+  margin:.5em 0 1.15em;
+  max-width:75ch;
+}
+fieldset {
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:12px 18px;
+  margin:1rem 0;
+  display:flex;
+  gap:12px 20px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+legend {
+  font-weight:600;
+}
+label {
+  display:inline-flex;
+  gap:.5rem;
+  align-items:center;
+  flex-wrap:wrap;
+}
+select,button {
+  font:inherit;
+  color:inherit;
+  background:#fff;
+  border:1px solid #71909b;
+  border-radius:6px;
+  padding:6px 10px;
+}
+button {
+  cursor:pointer;
+}
+button:hover,button:focus-visible {
+  background:var(--surface);
+}
+input[type=range] {
+  accent-color:var(--blue);
+}
+output {
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+}
+.grid {
+  display:grid;
+  gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+}
+.card {
+  min-width:0;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:12px;
+  background:var(--surface);
+}
+.card canvas {
+  width:100%;
+  height:auto;
+  display:block;
+  background:#fff;
+  border-radius:5px;
+}
+.key {
+  display:flex;
+  gap:8px 20px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:.92rem;
+}
+.key span {
+  color:var(--ink);
+}
+.key i {
+  display:inline-block;
+  border-top:3px solid var(--swatch);
+  width:20px;
+  vertical-align:middle;
+  margin-right:6px;
+}
+.key .dash {
+  border-top-style:dashed;
+}
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:8px;
+  margin:1rem 0;
+}
+.metrics div {
+  padding:8px 12px;
+  border-left:3px solid var(--blue);
+  background:var(--surface);
+}
+.metrics dt {
+  font-size:.85rem;
+  color:var(--muted);
+}
+.metrics dd {
+  margin:0;
+  font-variant-numeric:tabular-nums;
+  font-weight:650;
+}
+.guide {
+  margin:1.4rem 0;
+}
+.guide li {
+  margin:.4rem 0;
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+}
+th,td {
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid var(--rule);
+}
+thead {
+  background:var(--surface);
+}
+@media(max-width:600px) {
+  fieldset {
+    display:block;
+  }
+  fieldset label {
+    margin:.25rem .5rem .25rem 0;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Does the order matter?</h1>
+<p>Both paths start with the same six samples. The shift moves each sample right and wraps the last sample to the front.</p>
+<fieldset><legend>Try a filter</legend>
+<label>Operation <select id="operation"><option value="average">Convolve with a 3-wide average</option><option value="swap">Swap first and last entries</option></select></label>
+<button id="random" type="button">New random x</button></fieldset>
+<h2>Shift, then apply F</h2><div class="grid">
+<div class="card"><h3>Input x</h3><canvas id="upper0" width="320" height="160" aria-label="Input x"></canvas></div><div class="card"><h3>Shifted input Sx</h3><canvas id="upper1" width="320" height="160" aria-label="Shifted input Sx"></canvas></div><div class="card"><h3>F(Sx)</h3><canvas id="upper2" width="320" height="160" aria-label="F(Sx)"></canvas></div></div>
+<h2 style="margin-top:1rem">Apply F, then shift</h2><div class="grid">
+<div class="card"><h3>Input x</h3><canvas id="lower0" width="320" height="160" aria-label="Input x"></canvas></div><div class="card"><h3>Filtered input F(x)</h3><canvas id="lower1" width="320" height="160" aria-label="Filtered input F(x)"></canvas></div><div class="card"><h3>S(F(x)) with F(Sx) overlaid</h3><canvas id="lower2" width="320" height="160" aria-label="S(F(x)) with F(Sx) overlaid"></canvas></div></div>
+<p class="key"><span><i style="--swatch:var(--blue)"></i>Bars are S(F(x))</span><span><i style="--swatch:var(--orange)"></i>Dots are F(Sx)</span></p>
+<p><output id="comparison" aria-live="polite"></output></p>
+</main>
+<script>
+const blue="#155e91", orange="#a44b11", green="#18735c", muted="#526c78";
+function chart(canvas, options) {
+  const {xs, series, xRange, yRange, xTicks, yTicks, vertical=[], bands=[]} = options;
+  const ctx=canvas.getContext("2d"), {width,height}=canvas;
+  const left=49, right=width-17, top=13, bottom=height-30;
+  const x=value=>left+(value-xRange[0])/(xRange[1]-xRange[0])*(right-left);
+  const y=value=>bottom-(value-yRange[0])/(yRange[1]-yRange[0])*(bottom-top);
+  const line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+  ctx.clearRect(0,0,width,height);ctx.lineWidth=1;ctx.font="12px system-ui";
+  ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  ctx.fillStyle="#f7e6d5";
+  for(const [a,b] of bands)ctx.fillRect(x(a),top,x(b)-x(a),bottom-top);
+  ctx.strokeStyle="#e0e9ed";
+  for(const tick of yTicks)line(left,y(tick),right,y(tick));
+  for(const [tick] of xTicks)line(x(tick),top,x(tick),bottom);
+  if(yRange[0]<0&&yRange[1]>0){ctx.strokeStyle="#8fa7b3";line(left,y(0),right,y(0));}
+  for(const [v,color] of vertical){
+    ctx.strokeStyle=color;ctx.setLineDash([4,4]);line(x(v),top,x(v),bottom);ctx.setLineDash([]);
+  }
+  for(const {values,color,style="line"} of series){
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;
+    if(style==="bars"){
+      values.forEach((v,i)=>ctx.fillRect(x(xs[i])-10,Math.min(y(v),y(0)),20,Math.abs(y(v)-y(0))));
+    }else if(style==="dots"){
+      values.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(xs[i]),y(v),5,0,2*Math.PI);ctx.fill();});
+    }else{
+      ctx.setLineDash(style==="dashed"?[6,5]:[]);
+      ctx.beginPath();let connected=false;
+      values.forEach((v,i)=>{
+        if(!Number.isFinite(v)){connected=false;return;}
+        if(connected)ctx.lineTo(x(xs[i]),y(v));else ctx.moveTo(x(xs[i]),y(v));
+        connected=true;
+      });
+      ctx.stroke();ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();ctx.fillStyle=muted;ctx.strokeStyle="#7593a0";
+  line(left,top,left,bottom);line(left,bottom,right,bottom);
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  for(const v of yTicks)ctx.fillText(String(v),left-6,y(v));
+  ctx.textAlign="center";ctx.textBaseline="top";
+  for(const [v,label] of xTicks)ctx.fillText(label,x(v),bottom+5);
+}
+const operation=document.querySelector("#operation");
+let input=[3,-1,2,0,1,-2];
+const shift=x=>[x.at(-1),...x.slice(0,-1)];
+const average=x=>x.map((v,i)=>(v+x[(i+5)%6]+x[(i+4)%6])/3);
+const swap=x=>[x.at(-1),...x.slice(1,-1),x[0]];
+function show(id,values,dots){
+  const xs=values.map((_,i)=>i);
+  const series=[{values,color:blue,style:"bars"}];
+  if(dots)series.push({values:dots,color:orange,style:"dots"});
+  chart(document.querySelector("#"+id),{xs,series,xRange:[-.5,5.5],yRange:[-4,4],
+    xTicks:xs.map(i=>[i,i]),yTicks:[-4,-2,0,2,4]});
+}
+function update(){
+  const filter=operation.value==="average"?average:swap;
+  const sx=shift(input), fx=filter(input), a=filter(sx), b=shift(fx);
+  show("upper0",input);show("upper1",sx);show("upper2",a);
+  show("lower0",input);show("lower1",fx);show("lower2",b,a);
+  const gap=Math.max(...a.map((v,i)=>Math.abs(v-b[i])));
+  document.querySelector("#comparison").value=gap<1e-10?"The paths agree at every sample.":`Largest gap between the two paths: ${gap.toFixed(2)}.`;
+}
+operation.addEventListener("change",update);
+document.querySelector("#random").addEventListener("click",()=>{
+  input=Array.from({length:6},()=>Math.floor(Math.random()*9)-4);update();
+});
+update();
+</script>
+</body>
+</html>

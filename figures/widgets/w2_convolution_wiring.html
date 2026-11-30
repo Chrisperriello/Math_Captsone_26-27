@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convolution in two coordinate systems</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#132b38;
+  --muted:#466170;
+  --rule:#cddce1;
+  --blue:#155e91;
+  --orange:#a44b11;
+  --green:#18735c;
+  --surface:#f1f7f8;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  background:#fff;
+  color:var(--ink);
+  font:16px/1.55 "Avenir Next",system-ui,sans-serif;
+}
+main {
+  max-width:1120px;
+  margin:auto;
+  padding:clamp(20px,4vw,58px);
+}
+h1,h2,h3 {
+  line-height:1.16;
+  margin:0 0 .6em;
+}
+h1 {
+  font-size:clamp(2rem,4vw,3.35rem);
+  letter-spacing:-.04em;
+}
+h2 {
+  font-size:1.35rem;
+}
+h3 {
+  font-size:.95rem;
+}
+p {
+  margin:.5em 0 1.15em;
+  max-width:75ch;
+}
+fieldset {
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:12px 18px;
+  margin:1rem 0;
+  display:flex;
+  gap:12px 20px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+legend {
+  font-weight:600;
+}
+label {
+  display:inline-flex;
+  gap:.5rem;
+  align-items:center;
+  flex-wrap:wrap;
+}
+select,button {
+  font:inherit;
+  color:inherit;
+  background:#fff;
+  border:1px solid #71909b;
+  border-radius:6px;
+  padding:6px 10px;
+}
+button {
+  cursor:pointer;
+}
+button:hover,button:focus-visible {
+  background:var(--surface);
+}
+input[type=range] {
+  accent-color:var(--blue);
+}
+output {
+  font-variant-numeric:tabular-nums;
+  font-weight:600;
+}
+.grid {
+  display:grid;
+  gap:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+}
+.card {
+  min-width:0;
+  border:1px solid var(--rule);
+  border-radius:10px;
+  padding:12px;
+  background:var(--surface);
+}
+.card canvas {
+  width:100%;
+  height:auto;
+  display:block;
+  background:#fff;
+  border-radius:5px;
+}
+.key {
+  display:flex;
+  gap:8px 20px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:.92rem;
+}
+.key span {
+  color:var(--ink);
+}
+.key i {
+  display:inline-block;
+  border-top:3px solid var(--swatch);
+  width:20px;
+  vertical-align:middle;
+  margin-right:6px;
+}
+.key .dash {
+  border-top-style:dashed;
+}
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:8px;
+  margin:1rem 0;
+}
+.metrics div {
+  padding:8px 12px;
+  border-left:3px solid var(--blue);
+  background:var(--surface);
+}
+.metrics dt {
+  font-size:.85rem;
+  color:var(--muted);
+}
+.metrics dd {
+  margin:0;
+  font-variant-numeric:tabular-nums;
+  font-weight:650;
+}
+.guide {
+  margin:1.4rem 0;
+}
+.guide li {
+  margin:.4rem 0;
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+}
+th,td {
+  text-align:left;
+  padding:10px;
+  border-bottom:1px solid var(--rule);
+}
+thead {
+  background:var(--surface);
+}
+@media(max-width:600px) {
+  fieldset {
+    display:block;
+  }
+  fieldset label {
+    margin:.25rem .5rem .25rem 0;
+  }
+}
+.diagram{width:100%;height:auto;display:block;background:#fff;border-radius:5px}.diagram text{font:13px system-ui;fill:var(--ink)}.diagram .wire{stroke:#a1b6c0;stroke-width:1.4}.diagram .active{stroke:var(--blue);stroke-width:3.2}.diagram circle{fill:#fff;stroke:#73909e;stroke-width:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>Convolution in two coordinate systems</h1>
+<p>In ordinary coordinates, each output sample uses three neighboring inputs. In Fourier coordinates, each output bin takes just one input bin, scaled by the filter’s response there.</p>
+<fieldset><legend>Highlight a connection</legend><label>Output index <select id="index"><option selected>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></fieldset>
+<div class="grid">
+<div class="card"><h2>Ordinary samples</h2><svg id="time" class="diagram" viewBox="0 0 430 300" role="img" aria-label="Circular convolution wiring"></svg></div>
+<div class="card"><h2>Fourier coordinates</h2><svg id="fourier" class="diagram" viewBox="0 0 430 300" role="img" aria-label="One wire per Fourier bin"></svg></div>
+</div><p id="selection" aria-live="polite"></p>
+</main>
+<script>
+const count=6;
+const index=document.querySelector("#index");
+const svgNS="http://www.w3.org/2000/svg";
+function element(parent,tag,attributes,text){
+  const node=document.createElementNS(svgNS,tag);
+  for(const [name,value] of Object.entries(attributes))node.setAttribute(name,value);
+  if(text!==undefined)node.textContent=text;
+  parent.appendChild(node);
+}
+function neighbors(i){return [i,(i+count-1)%count,(i+count-2)%count];}
+function diagram(id,selected,diagonal){
+  const svg=document.querySelector("#"+id);
+  svg.replaceChildren();
+  const y=i=>42+42*i;
+  const edges=[];
+  for(let i=0;i<count;i++){
+    for(const j of diagonal?[i]:neighbors(i))edges.push({from:j,to:i});
+  }
+  edges.sort((a,b)=>Number(a.to===selected)-Number(b.to===selected));
+  for(const {from,to} of edges){
+    element(svg,"line",{x1:80,y1:y(from),x2:338,y2:y(to),class:to===selected?"wire active":"wire"});
+  }
+  for(let i=0;i<count;i++){
+    element(svg,"circle",{cx:80,cy:y(i),r:5});
+    element(svg,"circle",{cx:338,cy:y(i),r:5});
+    element(svg,"text",{x:65,y:y(i)+4,"text-anchor":"end"},(diagonal?"x̂[":"x[")+i+"]");
+    element(svg,"text",{x:353,y:y(i)+4},(diagonal?"ŷ[":"y[")+i+"]");
+    if(diagonal)element(svg,"text",{x:211,y:y(i)-7,"text-anchor":"middle"},"× ĥ["+i+"]");
+  }
+}
+function update(){
+  const i=Number(index.value);
+  diagram("time",i,false);diagram("fourier",i,true);
+  const [a,b,c]=neighbors(i);
+  document.querySelector("#selection").textContent=
+    "y["+i+"] = (x["+a+"] + x["+b+"] + x["+c+"])/3. In Fourier coordinates, ŷ["+i+"] = ĥ["+i+"] × x̂["+i+"].";
+}
+index.addEventListener("change",update);update();
+</script>
+</body>
+</html>
