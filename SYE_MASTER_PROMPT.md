@@ -133,6 +133,8 @@ Create the layout in A5. git init, .gitignore, README.md (thesis in plain words 
 
 ## A5. Layout
 
+**Later plan update:** Phase 7 adds a separate interactive study site after the Phase 6 handoff. See [the updated plan](notes/plan.md#after-the-repo-handoff) for the search experience, Superlite chat review, and publication decision.
+
 ```
 sye/
   README.md               plain-language thesis (K00) + how to regenerate figures
