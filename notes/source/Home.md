@@ -1,0 +1,1 @@
+This is for my math SYE we are trying to do something in teh complex plain and signal analysis. That would be the goal. The other stuff below is about ideas on how i understand them 

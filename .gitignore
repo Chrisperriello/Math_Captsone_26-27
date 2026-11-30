@@ -1,0 +1,6 @@
+/refs/*.pdf
+/refs/*.epub
+.venv/
+__pycache__/
+.DS_Store
+_staging/
