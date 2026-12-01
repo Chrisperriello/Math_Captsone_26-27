@@ -1,13 +1,14 @@
 # Project status
 
-- **Current phase** | Phase 5 concept index, timeline, and plan complete.
-- **Done** | Added the [concept index](notes/concept-index.md), [timeline](notes/timeline.md), and [weekly priorities and next steps](notes/plan.md).
-- **Waiting on CJ** | Phase 6 go-ahead.
+- **Current phase** | Phase 7 local study-site preview ready.
+- **Done** | Added the [repo tour](START_HERE.md), eight-figure reading path, [research website captions](site-exports/captions.md), and [local study-site preview](study-site/README.md).
+- **Waiting on CJ** | Review the study site and decide its audience before publication.
 - **Open questions** | See [questions-for-cj.md](notes/questions-for-cj.md).
 - **Last commit hash** | Run `git rev-parse --short HEAD` from this repo.
-- **Planned after handoff** | A separate interactive study site with searchable concepts, linked notes and widgets, and a review of available Superlite chats. [Study site plan](notes/plan.md#after-the-repo-handoff)
+- **Study site** | 19 searchable concepts with recall cards, related questions, notes, figures, and widgets. Superlite returned incomplete coverage. [Study site plan](notes/plan.md#after-the-repo-handoff)
 - **Reports** | [Phase 1 inventory](reports/2026-11-26-phase1.md), [Phase 2 scaffold](reports/2026-11-29-phase2.md), [Phase 3 notes](reports/2026-11-29-phase3.md), and [Phase 4 code and figures](reports/2026-11-29-phase4.md).
-- **Latest report** | [Phase 5 concept index, timeline, and plan](reports/2026-11-29-phase5.md).
+- **Latest reports** | [Phase 5 concept index, timeline, and plan](reports/2026-11-29-phase5.md) · [Phase 6 handoff](reports/2026-11-29-phase6.md).
+- **Study-site report** | [Phase 7 local preview](reports/2026-11-29-phase7.md).
 
 ## Plan updates from the learning retrospective
 

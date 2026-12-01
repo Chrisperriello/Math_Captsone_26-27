@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fourier Study Desk</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#K09">Fourier <span>Study Desk</span></a>
+    <nav aria-label="Study resources">
+      <a href="#plan">Reading plan</a><a href="#timeline">Timeline</a><a href="../../figures/FIGURES.md">Figure catalog ↗</a><a href="../../START_HERE.md">Repo guide ↗</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <aside aria-label="Browse concepts">
+      <label for="search">Find a concept</label>
+      <input id="search" type="search" placeholder="Try group delay, Set0, ROC…" autocomplete="off">
+      <div id="filters" class="filters" aria-label="Filter concepts"></div>
+      <p id="count" class="count" aria-live="polite"></p>
+      <nav id="concepts" aria-label="Concept results"></nav>
+    </aside>
+    <article id="detail" aria-labelledby="entry-title"></article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,293 @@
+{
+  "K00": {
+    "category": "Foundations",
+    "stuck": "What part of the thesis am I actually proving?",
+    "clicked": "Hold the magnitude response fixed, then compare the HMA’s group delay with the theoretical floor. The classical theory supplies the floor.",
+    "source": "Aug 31 · question log 2",
+    "tags": "Set0 Problem 9, HMA, plan",
+    "resources": [
+      [
+        "Thesis reading path",
+        "START_HERE.md"
+      ]
+    ]
+  },
+  "K01": {
+    "category": "Foundations",
+    "stuck": "Which input sample does each tap use?",
+    "clicked": "Read the convolution sum one tap at a time. A tap at lag one uses yesterday’s sample, and the centered average illustrates why a future sample conflicts with real-time use.",
+    "source": "Nov 2 · question log 12.9–12.19",
+    "tags": "FSP 3.3.3, Set2, convolution",
+    "resources": [
+      [
+        "FSP §3.3.3",
+        "notes/fsp/3.3.3.md"
+      ]
+    ]
+  },
+  "K02": {
+    "category": "Fourier",
+    "stuck": "Why does a shift appear in the convolution proof?",
+    "clicked": "Start with the claim about Fourier tones and work backward. Convolution is a weighted sum of shifts, so the shift eigenvectors give the convolution multipliers.",
+    "source": "Oct 12 · question log 6.3–6.6",
+    "tags": "FSP 2.5.5, FSP 3.6, Set1, circular shift",
+    "resources": [
+      [
+        "Shift-invariance widget",
+        "figures/widgets/w1_shift_invariance.html"
+      ],
+      [
+        "Convolution wiring",
+        "figures/widgets/w2_convolution_wiring.html"
+      ],
+      [
+        "FSP §3.6",
+        "notes/fsp/3.6.md"
+      ]
+    ]
+  },
+  "K03": {
+    "category": "Fourier",
+    "stuck": "Does a larger angular frequency make the wave faster?",
+    "clicked": "Count samples in one cycle. A larger angle advance per sample means fewer samples per cycle.",
+    "source": "Nov 2 · question log 12.12–12.14",
+    "tags": "radians per sample, unit circle, periodicity",
+    "resources": [
+      [
+        "Noisy two-tone experiment",
+        "figures/out/c6_noisy_signal_dft.png"
+      ]
+    ]
+  },
+  "K04": {
+    "category": "Fourier",
+    "stuck": "Why does H have no time index?",
+    "clicked": "Feed in one tone. The filter multiplies the whole tone by one complex number at that frequency, so the time index stays with the tone.",
+    "source": "Nov 2 · question log 12.21–12.27",
+    "tags": "FSP 3.4.1, DTFT, DFT, eigensequence",
+    "resources": [
+      [
+        "FSP §3.4.1",
+        "notes/fsp/3.4.1.md"
+      ],
+      [
+        "Finite exponential sum",
+        "figures/out/c5_finite_exponential_sum.png"
+      ]
+    ]
+  },
+  "K05": {
+    "category": "Filtering",
+    "stuck": "Which average suppresses the fast oscillation more?",
+    "clicked": "Read a single gain for a single frequency. For a whole band, compare the area under squared magnitude.",
+    "source": "Nov 11 · question log 13.1–13.3",
+    "tags": "Set2 Problem 6, FSP 3.4.4, attenuation, SMA, WMA",
+    "resources": [
+      [
+        "SMA crossover",
+        "figures/out/b8_sma_crossover.png"
+      ],
+      [
+        "Frequency responses",
+        "figures/out/c1_sma_wma_responses.png"
+      ]
+    ]
+  },
+  "K06": {
+    "category": "Filtering",
+    "stuck": "How does an angle turn into a time shift?",
+    "clicked": "Follow a single tone through a pure delay. The angle changes in proportion to frequency, and its magnitude stays one.",
+    "source": "Nov 2 and 11 · question log 12.28–12.31 and 13.4–13.6",
+    "tags": "FSP 3.4.4, half angle, negative exponent",
+    "resources": [
+      [
+        "Three-sample delay",
+        "figures/out/b1_phase_shift.png"
+      ],
+      [
+        "FSP §3.4.4",
+        "notes/fsp/3.4.4.md"
+      ]
+    ]
+  },
+  "K07": {
+    "category": "Delay",
+    "stuck": "What moves when I measure group delay?",
+    "clicked": "Picture a fast carrier inside a slow envelope. Phase delay shifts the carrier and group delay describes the envelope of a narrowband packet.",
+    "source": "Nov 15 · question log 17.4–17.7",
+    "tags": "phase delay, envelope, carrier, slope",
+    "resources": [
+      [
+        "Carrier and envelope widget",
+        "figures/widgets/w5_carrier_envelope.html"
+      ],
+      [
+        "Group-delay explorer",
+        "figures/widgets/w4_group_delay_explorer.html"
+      ]
+    ]
+  },
+  "K08": {
+    "category": "Delay",
+    "stuck": "Why does the WMA lag less near zero frequency?",
+    "clicked": "Use a ramp as input. The lag comes from the tap-weighted average of how far back each sample is, so weight on newer samples pulls the lag down.",
+    "source": "Nov 15 · question log 17.9–17.12",
+    "tags": "DC, ramp, first moment, tap center of mass",
+    "resources": [
+      [
+        "Three-tap comparison",
+        "figures/out/c3_three_tap_delay.png"
+      ]
+    ]
+  },
+  "K09": {
+    "category": "Delay",
+    "stuck": "How can a causal filter have negative group delay?",
+    "clicked": "Track the peak of a smooth packet, then send an impulse and look before time zero. The packet peak can move earlier through reshaping. The impulse check still shows zero output before the input arrives.",
+    "source": "Nov 15 and 19 · question log 17.1 and 21.4–21.13",
+    "tags": "advance, extrapolation, causality, negative lag, wave packet",
+    "resources": [
+      [
+        "Open the group-delay explorer",
+        "figures/widgets/w4_group_delay_explorer.html"
+      ],
+      [
+        "Effective weights",
+        "figures/out/b3_effective_weights.png"
+      ],
+      [
+        "Overshoot",
+        "figures/out/b4_overshoot.png"
+      ]
+    ],
+    "figure": [
+      "figures/out/b2_wave_packet.png",
+      "The dashed input peaks at sample 200. The three- and six-tap outputs peak at 200.34 and 198.84."
+    ]
+  },
+  "K10": {
+    "category": "Delay",
+    "stuck": "Why are there dips in the WMA delay curve?",
+    "clicked": "The November discussion used how a single zero shapes the delay curve as a preview. The formal reading and your own pole-zero sketches are still ahead.",
+    "source": "Nov 19 · question log 21.4–21.5 · preview",
+    "tags": "zeros, unit circle, FSP 3.5.3",
+    "resources": [
+      [
+        "Per-zero delay preview",
+        "figures/out/b5_per_zero_delay.png"
+      ]
+    ]
+  },
+  "K11": {
+    "category": "Filtering",
+    "stuck": "Do two equal magnitudes imply a shift of the same taps?",
+    "clicked": "Keep track of tap order. Reversing the taps preserves magnitude, and the timing can change.",
+    "source": "Nov 11 · question log 13.23–13.26",
+    "tags": "Set0 Problem 9, reversal, same support",
+    "resources": [
+      [
+        "Equal magnitude, different delay",
+        "figures/out/b6_equal_magnitude.png"
+      ]
+    ]
+  },
+  "K12": {
+    "category": "Filtering",
+    "stuck": "How do the autocorrelation indices line up?",
+    "clicked": "Slide a copy of the taps against the original and record the overlapping products by shift. This keeps the lag separate from the summation index and leads to the squared magnitude.",
+    "source": "Nov 19 · question log 20.1–20.4",
+    "tags": "Wiener-Khinchin, conjugation, magnitude squared, Set0 Problem 9",
+    "resources": [
+      [
+        "Autocorrelation overlap",
+        "figures/out/b7_autocorrelation.png"
+      ]
+    ]
+  },
+  "K13": {
+    "category": "Foundations",
+    "stuck": "Which region belongs to a z-transform?",
+    "clicked": "Read the region of convergence alongside the algebraic expression. The radius governs convergence, and the unit circle connects the z-transform with the frequency response.",
+    "source": "Nov 16 · question log 19.1–19.4",
+    "tags": "FSP 3.5.1, FSP 3.5.2, ROC, poles, partial fractions, z transform",
+    "resources": [
+      [
+        "FSP §3.5.1",
+        "notes/fsp/3.5.1.md"
+      ],
+      [
+        "FSP §3.5.2",
+        "notes/fsp/3.5.2.md"
+      ]
+    ]
+  },
+  "K14": {
+    "category": "Research",
+    "stuck": "What does Paley-Wiener contribute to the lag question?",
+    "clicked": "It is the feasibility step. First ask whether a causal filter can have the proposed magnitude. The minimum-lag comparison comes later. The discrete criterion still needs its own citation.",
+    "source": "Nov 11 · question log 13.18–13.22",
+    "tags": "causal magnitude, Garrett, feasibility",
+    "resources": [
+      [
+        "Reference index",
+        "refs/README.md"
+      ]
+    ]
+  },
+  "K15": {
+    "category": "Research",
+    "stuck": "How does magnitude connect to the planned lag floor?",
+    "clicked": "The working picture is a minimum-phase part with the same magnitude and an all-pass part that accounts for the remaining delay. Treat this as a preview and keep the sign check open.",
+    "source": "Nov 11 · question log 13.27–13.28 · preview",
+    "tags": "Bode, all-pass, minimum phase, factorization",
+    "resources": [
+      [
+        "Reading plan",
+        "notes/plan.md"
+      ]
+    ]
+  },
+  "K16": {
+    "category": "Research",
+    "stuck": "What does the HMA trade for lower lag?",
+    "clicked": "The ramp-to-plateau example makes the trade visible. Extrapolation can respond earlier during a trend and overshoot when it changes. The HMA benchmark remains open.",
+    "source": "Nov 15 · question log 17.9–17.12",
+    "tags": "Hull Moving Average, overshoot, benchmark",
+    "resources": [
+      [
+        "Overshoot example",
+        "figures/out/b4_overshoot.png"
+      ],
+      [
+        "Group-delay explorer",
+        "figures/widgets/w4_group_delay_explorer.html"
+      ]
+    ]
+  },
+  "K17": {
+    "category": "Research",
+    "stuck": "How narrow should the novelty claim be?",
+    "clicked": "Search for the specific fixed-magnitude benchmark and use a control term to check whether the source search worked. Keep the claim tied to what the search supports.",
+    "source": "Aug 31 · question log 2.5–2.12",
+    "tags": "prior art, handbook, literature, novelty",
+    "resources": [
+      [
+        "Weekly plan",
+        "notes/plan.md"
+      ]
+    ]
+  },
+  "K18": {
+    "category": "Foundations",
+    "stuck": "How do I remember the sequence spaces and the notation?",
+    "clicked": "Use three separate tests for bounded size, total size, and energy. Check which inner-product slot is conjugated before switching between texts.",
+    "source": "Oct 21 and 25 · question log 9.8–9.11 and 10",
+    "tags": "l1, l2, infinity, notation, norm, conjugation",
+    "resources": [
+      [
+        "Sequence notes",
+        "notes/fsp/3.2.md"
+      ]
+    ]
+  }
+}

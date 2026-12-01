@@ -51,4 +51,4 @@ python3 -m figures.src.explanatory_figures
 
 Use `--output` on either comparison module or `--output-dir` on the explanatory module to write to a separate location. The earlier WMA-only scripts also support `--save-dir` and `--no-show`. Open the five HTML files directly in a browser. Browser layout review is still open.
 
-The [separate study-site plan](notes/plan.md#after-the-repo-handoff) describes the interactive search and Superlite chat review. The [status page](STATUS.md) records the remaining review items.
+The [study-site guide](study-site/README.md) explains how to open or rebuild the separate interactive preview. The [status page](STATUS.md) records the remaining review items.
