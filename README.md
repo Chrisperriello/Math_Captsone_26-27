@@ -9,7 +9,7 @@ A moving average can smooth a noisy price series using the current sample and ea
 - `notes/` holds study notes and source notes. `Notes.md` is the original chat-by-chat question log.
 - `figures/src/` holds Python scripts. `figures/out/` holds the saved reference plots.
 - `problem-sets/` and `writeups/` are for worked solutions and drafts. The assigned PDFs live locally in `refs/`.
-- `reports/` records each phase. See [STATUS.md](STATUS.md) for the current checkpoint.
+- `reports/` records each phase. See [Start here](START_HERE.md) for the reading order and [STATUS.md](STATUS.md) for the current checkpoint.
 
 ## Run the current figure scripts
 
