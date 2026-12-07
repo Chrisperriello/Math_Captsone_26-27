@@ -1,17 +1,19 @@
 # Fourier Study Desk
 
-Open [the local preview](dist/index.html) in a browser from this checkout. To rebuild it, run from the repository root:
+Open [the local preview](dist/index.html) in a browser from this checkout. The research path follows seven questions from the first moving-average experiment to the planned Hull Moving Average benchmark. The figure guide explains how to read each plot. The original concept notes, equations, and interactive demos are available alongside the chapters.
+
+Rebuild the preview from the repository root.
 
 ```sh
 node study-site/build.mjs
 ```
 
-The preview runs from a local file and uses no server or third-party dependencies. Keep the generated page in `study-site/dist/` so its links can reach the figures, HTML widgets, and notes in this repository. The build assembles the notes, timeline, concept topics, and question-log headings. Edit `guides.json` for the short recall cards and their sources.
+The preview runs from a local file without a server. Keep it in `study-site/dist/` so its links can reach the figures, HTML demos, and notes in this repository.
 
-The numbered study equations use native MathML, with their source numbers retained. Edit `notation.mjs` for the display equations and `study-text.mjs` for site-specific mathematical clarifications. The original note is linked from each concept page.
+The build looks for `2026-12-06 21-26.pdf` next to the repository. With Poppler's `pdftoppm` available, it generates and caches all 99 page previews in the ignored output folder. Pass the location of the same PDF as the first argument if it has moved. Without the PDF, the page index and explanatory notes still work.
 
 ## Source coverage
 
-The first version uses the repo’s dated question log for the recall cards. Its concept index includes additional September retrospective material, with reconstructed items labeled there. Superlite searches for group delay, autocorrelation, the convolution theorem, and z-transforms surfaced the current planning thread. An earlier-date search did not surface a relevant math chat in the returned records. The connector reported incomplete coverage, so additional original conversations may still be available elsewhere.
+The narrative draws on the original [question log](../Notes.md), the [September retrospective](../Notes_GPT.md), and the handwritten notebook. Page numbers follow the scan order. Relevant excerpts from the prior Superlite study-site conversation confirmed the audience and the offline, interactive format. Superlite provided partial transcript coverage.
 
-The preview is intended for local review. The repository’s nine open self-checks remain unanswered.
+Edit `story.mjs` for the chapters, `notebook.mjs` for the page guide, and `figures.mjs` for plot commentary. The concept reference continues to use `guides.json`, `notation.mjs`, and `study-text.mjs`. The HMA benchmark and the nine self-checks are open research and study work.

@@ -4,27 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Fourier Study Desk</title>
+  <title>Fourier Study Desk · Smoothing and lag</title>
+  <meta name="description" content="CJ Perriello’s math honors thesis in progress, from handwritten Fourier exercises to the lag floor for real-time filters.">
+  <meta name="theme-color" content="#f6f5ee">
   <link rel="stylesheet" href="styles.css">
   <script defer src="data.js"></script>
+  <script defer src="plot.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="#K09">Fourier <span>Study Desk</span></a>
-    <nav aria-label="Study resources">
-      <a href="#plan">Reading plan</a><a href="#timeline">Timeline</a><a href="../../figures/FIGURES.md">Figure catalog ↗</a><a href="../../START_HERE.md">Repo guide ↗</a>
-    </nav>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#journey">Fourier <span>Study Desk</span></a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#journey">Research path</a>
+        <a href="#figures">Figures</a>
+        <a href="#notebook">Notebook</a>
+        <a href="#concepts">Concepts</a>
+      </nav>
+    </div>
   </header>
-  <main class="shell">
-    <aside aria-label="Browse concepts">
-      <label for="search">Find a concept</label>
-      <input id="search" type="search" placeholder="Try group delay, Set0, ROC…" autocomplete="off">
-      <div id="filters" class="filters" aria-label="Filter concepts"></div>
-      <p id="count" class="count" aria-live="polite"></p>
-      <nav id="concepts" aria-label="Concept results"></nav>
-    </aside>
-    <article id="detail" aria-labelledby="entry-title"></article>
+  <main id="main-content" tabindex="-1">
+    <noscript><p class="frame">Enable JavaScript to use the research path, notebook viewer, and concept index.</p></noscript>
   </main>
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <p><strong>CJ Perriello</strong> <span>·</span> St. Lawrence University mathematics honors thesis</p>
+      <nav aria-label="Project references">
+        <a href="#timeline">Timeline</a>
+        <a href="#plan">Reading plan</a>
+        <a href="../../Notes.md">Question log ↗</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 </html>
